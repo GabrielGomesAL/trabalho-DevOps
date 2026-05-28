@@ -12,6 +12,7 @@ permissions:
 
 env:
   BACKEND_IMAGE: ghcr.io/gabrielgomesal/trabalho-devops-backend
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
   FRONTEND_IMAGE: ghcr.io/gabrielgomesal/trabalho-devops-frontend
 
 jobs:
@@ -28,7 +29,7 @@ jobs:
       - name: Preparar Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: "20"
           cache: npm
           cache-dependency-path: backend/package-lock.json
 
@@ -54,7 +55,7 @@ jobs:
       - name: Preparar Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: "20"
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 
@@ -64,11 +65,48 @@ jobs:
       - name: Gerar build React
         run: npm run build
 
-  images:
-    name: Publicar imagens
+  compose:
+    name: Validar Docker Compose
     needs:
       - backend
       - frontend
+    runs-on: ubuntu-latest
+    env:
+      POSTGRES_PASSWORD: ci-postgres-password
+    steps:
+      - name: Baixar codigo
+        uses: actions/checkout@v4
+
+      - name: Validar arquivo Compose
+        run: docker compose config
+
+      - name: Subir ambiente completo
+        run: docker compose up --build -d
+
+      - name: Testar API e frontend em containers
+        run: |
+          for attempt in {1..30}; do
+            if curl -fsS http://localhost:3000/health && curl -fsS http://localhost:8080 >/dev/null; then
+              echo "Ambiente Docker Compose validado."
+              exit 0
+            fi
+
+            echo "Aguardando containers ficarem prontos (${attempt}/30)..."
+            docker compose ps
+            sleep 5
+          done
+
+          docker compose logs
+          exit 1
+
+      - name: Encerrar ambiente
+        if: always()
+        run: docker compose down -v
+
+  images:
+    name: Publicar imagens
+    needs:
+      - compose
     runs-on: ubuntu-latest
     steps:
       - name: Baixar codigo

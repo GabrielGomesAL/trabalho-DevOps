@@ -5,7 +5,7 @@ services:
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-nexapedidos}
       POSTGRES_USER: ${POSTGRES_USER:-nexapedidos_app}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-locally}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no arquivo .env}
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./database/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
@@ -26,7 +26,7 @@ services:
     environment:
       NODE_ENV: production
       PORT: ${BACKEND_PORT:-3000}
-      DATABASE_URL: postgresql://${POSTGRES_USER:-nexapedidos_app}:${POSTGRES_PASSWORD:-change-me-locally}@db:5432/${POSTGRES_DB:-nexapedidos}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-nexapedidos_app}:${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no arquivo .env}@db:5432/${POSTGRES_DB:-nexapedidos}
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:8080}
     depends_on:
       db:

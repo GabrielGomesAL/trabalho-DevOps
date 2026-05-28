@@ -124,8 +124,9 @@ O workflow `.github/workflows/ci.yml` roda automaticamente em `push` para `main`
 2. Executa os testes Jest + Supertest.
 3. Valida o build do backend.
 4. Instala dependencias e gera o build React.
-5. Constroi e publica imagens do backend e frontend no GitHub Container Registry.
-6. Executa deploy remoto quando a variavel de repositorio `DEPLOY_ENABLED` estiver como `true`.
+5. Valida o `docker compose up --build` com PostgreSQL, backend e frontend em containers.
+6. Constroi e publica imagens do backend e frontend no GitHub Container Registry.
+7. Executa deploy remoto quando a variavel de repositorio `DEPLOY_ENABLED` estiver como `true`.
 
 Imagens publicadas:
 
@@ -179,3 +180,5 @@ bash scripts/rollback.sh sha-<commit>
 ## Roteiro de demonstracao
 
 Use [docs/roteiro-demonstracao.md](docs/roteiro-demonstracao.md) para apresentar containers saudaveis, API respondendo, frontend integrado, persistencia, testes, pipeline, seguranca e rollback.
+
+Tambem ha um [checklist de avaliacao](docs/checklist-avaliacao.md) mapeando cada requisito do PDF para os arquivos do projeto.
